@@ -148,6 +148,7 @@
 
 <footer class="foot">C# 15 · .NET 11 · Wolverine 6.x / 7.0-rc · Marten 10.x · Dec 2026</footer>
 
+{% raw %}
 <script>
 const CAT_CLR = {
   Behavioral:'#4F46E5', Creational:'#059669', Structural:'#D97706',
@@ -296,4 +297,224 @@ const ESSENTIAL = [
     note:'Isolates resource pools so one failing integration cannot starve all other operations. An unconstrained dependency can exhaust the default thread pool under load. Bulkheads bound the blast radius.' },
   { name:'Timeout', cat:'Resilience', status:'Operational',
     impl:'CancellationTokenSource, Polly TimeoutStrategy',
-    note:'Async operations without bounded latency accumulate indefinitely under load. CancellationToken
+    note:'Async operations without bounded latency accumulate indefinitely under load. CancellationToken propagation is idiomatic C#; Polly adds timeout as a composable pipeline stage that cooperates with Circuit Breaker.' },
+  { name:'Outbox', cat:'Distributed', status:'Operational',
+    impl:'Persist message in same DB transaction as state; relay async',
+    note:'The dual-write problem: you cannot atomically update a database and publish to a message broker. The outbox writes both to the same transaction. Wolverine + Marten implement this natively — the concept remains essential.' },
+  { name:'Saga', cat:'Distributed', status:'Operational',
+    impl:'Wolverine Saga, MassTransit Saga, NServiceBus Saga',
+    note:'Distributed workflows requiring rollback or compensation across service boundaries need explicit saga coordination. Two-phase commit is unavailable at service boundaries; sagas are the only viable model.' },
+  { name:'CQRS', cat:'Distributed', status:'Architectural',
+    impl:'Separate command / query handlers; divergent read models',
+    note:'Read and write models have different optimization pressures — normalized vs denormalized, consistent vs eventual, single-aggregate vs joined projections. Forcing them into one model limits both. Most valuable with event sourcing.' },
+  { name:'Producer / Consumer', cat:'Concurrency', status:'Evergreen',
+    impl:'System.Threading.Channels.Channel&lt;T&gt;',
+    note:'Decoupling work production from processing rate is a fundamental concurrency primitive. Bounded channels provide backpressure; unbounded channels buffer spikes. Channel&lt;T&gt; is the idiomatic modern form.' },
+  { name:'Pipeline (processing stages)', cat:'Concurrency', status:'Architectural',
+    impl:'Linked Channel&lt;T&gt; stages, TPL Dataflow, System.IO.Pipelines',
+    note:'Multi-stage processing where each stage can parallelize independently (parse → validate → enrich → persist) benefits from bounded pipelines with explicit per-stage concurrency. System.IO.Pipelines for I/O; TPL Dataflow for compute.' },
+];
+
+const WOLVERINE = [
+  { name:'BackgroundWorker (as scheduler)', cat:'Scheduling', status:'Absorbed', wv:true,
+    impl:'IMessageBus.ScheduleAsync() / cascading delayed messages',
+    note:'BackgroundWorker (WinForms, 2005) used as a server-side scheduler imports a UI concurrency primitive into the wrong context with none of the durability, error handling, or observability you want. Scheduling intent expressed as a handler return value is durable, survives process restart, and appears in Wolverine\'s message log.' },
+  { name:'IHostedService poll loop', cat:'Scheduling', status:'Absorbed', wv:true,
+    impl:'Handler that returns a cascading DelayedFor message — reschedules itself',
+    note:'A handler that re-schedules itself on each completion is declarative and durable. An IHostedService timer loop is fire-and-forget, invisible to Wolverine\'s diagnostic tooling, and loses its state on process restart.' },
+  { name:'MediatR / custom in-process mediator', cat:'Messaging', status:'Absorbed', wv:true,
+    impl:'IMessageBus.InvokeAsync / PublishAsync',
+    note:'Wolverine is a superset of MediatR\'s in-process dispatch — with Marten-backed durability, composable middleware, and zero-ceremony handler discovery. No IRequestHandler&lt;T,R&gt; interface implementation required.' },
+  { name:'Manual command dispatch boilerplate', cat:'Messaging', status:'Absorbed', wv:true,
+    impl:'Convention-based discovery — Handle(MyCommand cmd) is sufficient',
+    note:'Wolverine discovers handlers by naming convention, not by registration or interface. A static or instance Handle / HandleAsync method with the message type as parameter is everything Wolverine needs.' },
+  { name:'Custom handler pipeline / behaviors', cat:'Messaging', status:'Absorbed', wv:true,
+    impl:'IMessageMiddleware / policy conventions / [Middleware] attribute',
+    note:'Cross-cutting concerns (validation, logging, transactions, auth) attach to the handler pipeline via conventions configured at startup. Source generation produces the final handler chain at compile time with zero runtime reflection.' },
+  { name:'Manual Outbox implementation', cat:'Persistence', status:'Absorbed', wv:true,
+    impl:'AutoApplyTransactions + Marten IDocumentSession (default behavior)',
+    note:'Messages sent inside a Wolverine handler are automatically enrolled in the ambient Marten transaction. Outbox semantics are the default, not an opt-in pattern requiring manual relay infrastructure.' },
+  { name:'Manual transaction coordination', cat:'Persistence', status:'Absorbed', wv:true,
+    impl:'AutoApplyTransactions / [Transactional] attribute',
+    note:'Wolverine detects Marten document session usage and wraps the handler in a transaction automatically. The unit of work is the handler boundary — no manual try / commit / rollback blocks, no SaveChanges calls scattered through business logic.' },
+  { name:'lock / Interlocked / SemaphoreSlim', cat:'Concurrency', status:'Eliminated', wv:true,
+    impl:'Sequential local queues — MaximumParallelMessages(1)',
+    note:'Route messages for the same resource to a local queue constrained to one-at-a-time. The race condition is eliminated architecturally before the handler runs, rather than guarded at runtime with a primitive that degrades under load.' },
+  { name:'Distributed lock (Redis, advisory lock)', cat:'Concurrency', status:'Eliminated', wv:true,
+    impl:'IVersioned / IRevisioned optimistic concurrency on Marten documents',
+    note:'IVersioned and IRevisioned give optimistic concurrency detection for free on any Marten document. For harder exclusivity needs, local queue partitioning avoids the cliff-shaped failure profile of distributed lock servers under contention.' },
+  { name:'Manual retry logic in handlers', cat:'Resilience', status:'Absorbed', wv:true,
+    impl:'[RetryNow] / [ScheduleRetry] / handler-level retry configuration',
+    note:'Wolverine retry policies compose with the durable inbox — a failed message can be retried across process restarts, not just within the current process lifetime. Manual Polly wired inside a handler gives no such durability guarantee.' },
+  { name:'Manual dead letter handling', cat:'Resilience', status:'Absorbed', wv:true,
+    impl:'Built-in dead letter queues — automatic on retry exhaustion',
+    note:'Messages that exhaust retry policies are automatically moved to a dead letter queue. Reprocessing, inspection, and replay are built-in operations accessible via the Wolverine management API — not manual compensating logic.' },
+  { name:'Manual saga / process manager', cat:'Distributed', status:'Absorbed', wv:true,
+    impl:'Wolverine Saga — Start / Handle / MarkCompleted()',
+    note:'Stateful workflows that span multiple messages are first-class citizens. Saga state is persisted automatically between message arrivals without manual save/load cycles. The create-or-resume problem is handled by Wolverine\'s saga conventions.' },
+  { name:'IHostedService for background message processing', cat:'Messaging', status:'Absorbed', wv:true,
+    impl:'Wolverine durable message processing runtime (built-in hosted service)',
+    note:'Wolverine is itself the hosted service — with durable inbox/outbox, transport listener management, graceful shutdown, and structured observability. Adding a competing IHostedService usually duplicates a subset of what Wolverine already provides.' },
+  { name:'Timer-based polling (recurring work)', cat:'Scheduling', status:'Absorbed', wv:true,
+    impl:'Scheduled cascading messages — handler publishes its own next execution',
+    note:'A self-rescheduling handler moves the scheduling intent inside the domain, where it is testable, version-controlled, and visible in message history. A timer firing external to the message pipeline is invisible to Wolverine\'s failure handling and retry policies.' },
+  { name:'Orleans/Akka.NET actors', cat:'Concurrency', status:'Absorbed', wv:true,
+    impl:'WolverineFx.Actors — UseActors(), IActorRegistry',
+    note:'In 2026, Wolverine absorbs stateful, distributed actors. Sagas kept in memory on one node with a mailbox, durable reminders, and registry. No separate actor framework required — built on top of global partitioning and durable outbox.' },
+];
+
+const SOLID = [
+  {
+    name:'SRP — Single Responsibility Principle',
+    cat:'Principle',
+    status:'Relevant',
+    origin:'Robert C. Martin, early 2000s; rooted in structured design, cohesion, and one reason to change.',
+    problem:'A module that serves several actors or concerns changes for unrelated reasons, causing shotgun surgery and hidden coupling.',
+    modern:'Still relevant. C# 15 and .NET 11 do not remove organizational coupling. The unit of responsibility moved from class to use case: minimal API endpoint, Wolverine handler, vertical slice. Enforce SRP at module and use-case boundaries, not by splitting classes mechanically.'
+  },
+  {
+    name:'OCP — Open/Closed Principle',
+    cat:'Principle',
+    status:'Diminished',
+    origin:'Bertrand Meyer, Object-Oriented Software Construction, 1988; popularized by Robert C. Martin as extension through abstraction.',
+    problem:'Adding behavior required editing existing classes, creating regression risk and tangled release cycles.',
+    modern:'Diminished for everyday application code. C# 15 closed unions make new cases explicit and compiler-checked. DI, middleware, extension methods, and source generators support extension without editing core logic. OCP still matters for libraries, SDKs, and plugin systems, but inheritance-heavy OCP is mostly outdated.'
+  },
+  {
+    name:'LSP — Liskov Substitution Principle',
+    cat:'Principle',
+    status:'Diminished',
+    origin:'Barbara Liskov, 1987 data abstraction work; formalized with Jeannette Wing as behavioral subtyping.',
+    problem:'Subtypes that violate base-type contracts break client code that expects the base type.',
+    modern:'Diminished as a daily design rule. Modern C# favors sealed records, unions, composition, and capability interfaces over deep inheritance. The underlying problem remains for public APIs, framework extension points, and interface implementations, but it is usually handled by contracts and tests rather than LSP-driven class hierarchies.'
+  },
+  {
+    name:'ISP — Interface Segregation Principle',
+    cat:'Principle',
+    status:'Diminished',
+    origin:'Robert C. Martin, 1990s; emerged from role interfaces and the cost of fat interfaces.',
+    problem:'Clients depended on interfaces with members they did not use, so unrelated changes still affected them.',
+    modern:'Diminished. C# 15 and .NET 11 reduce fat-interface pressure through default interface members, extension methods, delegates, records, minimal APIs, and convention-based handlers. ISP remains useful for public libraries, capability interfaces, and test seams, but one-interface-per-class is usually overdesign.'
+  },
+  {
+    name:'DIP — Dependency Inversion Principle',
+    cat:'Principle',
+    status:'Transformed',
+    origin:'Robert C. Martin, 1996 C++ Report; later central to SOLID.',
+    problem:'High-level policy was hard-wired to low-level mechanism, making systems hard to test, replace, or evolve.',
+    modern:'Transformed. The mechanical part is absorbed by .NET Generic Host and DI: constructor injection, keyed services, TimeProvider, configuration, and composition roots are standard. The judgment remains: keep domain policy independent of infrastructure details and depend on stable boundaries. Interface-per-dependency is not the goal.'
+  }
+];
+
+let tab = 'obsolete';
+const catF = { obsolete:'All', essential:'All', wolverine:'All', solid:'All' };
+const stF  = { obsolete:'All', essential:'All', wolverine:'All', solid:'All' };
+
+const DATA = {
+  obsolete: OBSOLETE,
+  essential: ESSENTIAL,
+  wolverine: WOLVERINE,
+  solid: SOLID
+};
+
+const sstyle = s => {
+  const t = ST[s] || { bg:'#F3F4F6', cl:'#374151' };
+  return `background:${t.bg};color:${t.cl}`;
+};
+
+const uniq = (arr, key) => ['All', ...[...new Set(arr.map(p => p[key]))]];
+
+function renderFilters(data, which) {
+  const cs = uniq(data, 'cat');
+  const ss = uniq(data, 'status');
+  const chip = (label, active, fn) =>
+    `<button class="chip${active ? ' on' : ''}" onclick="${fn}">${label}</button>`;
+  return `
+    <div class="frow">
+      <span class="flabel">Category</span>
+      ${cs.map(c => chip(c, catF[which] === c, `setF('${which}','cat','${c}')`)).join('')}
+      <div class="fdiv"></div>
+      <span class="flabel">Status</span>
+      ${ss.map(s => chip(s, stF[which] === s, `setF('${which}','st','${s}')`)).join('')}
+    </div>`;
+}
+
+function renderList(data, which) {
+  const filtered = data.filter(p =>
+    (catF[which] === 'All' || p.cat === catF[which]) &&
+    (stF[which]  === 'All' || p.status === stF[which])
+  );
+
+  const rows = filtered.length === 0
+    ? `<div class="empty">No items match this filter combination.</div>`
+    : filtered.map(p => {
+        const details = p.origin
+          ? `
+            <div class="kv"><span>Origin</span>${p.origin}</div>
+            <div class="kv"><span>Problem it solved</span>${p.problem}</div>
+            <div class="kv"><span>C# 15 / .NET 11 verdict</span>${p.modern}</div>
+          `
+          : `
+            <div class="impl">→ <code${p.wv ? ' class="wv"' : ''}>${p.impl}</code></div>
+            <div class="pnote">${p.note}</div>
+          `;
+
+        return `
+          <div class="pcard">
+            <div>
+              <div class="ctop">
+                <span class="pname">${p.name}</span>
+                <span class="catbadge" style="background:${CAT_CLR[p.cat] || '#6B7280'}">${p.cat}</span>
+              </div>
+              ${details}
+            </div>
+            <div style="padding-top:2px">
+              <span class="sbadge" style="${sstyle(p.status)}">${p.status}</span>
+            </div>
+          </div>`;
+      }).join('');
+
+  return `
+    <div class="rcount">${filtered.length} / ${data.length} items</div>
+    <div class="plist">${rows}</div>`;
+}
+
+function renderLegend(data) {
+  const statuses = [...new Set(data.map(p => p.status))];
+  return `
+    <div class="legend">
+      ${statuses.map(s => `
+        <div class="li">
+          <span class="sbadge" style="${sstyle(s)}">${s}</span>
+          <span>${ST_DESC[s] || ''}</span>
+        </div>`).join('')}
+    </div>`;
+}
+
+function render() {
+  const data = DATA[tab];
+  document.getElementById('app').innerHTML = `
+    <div class="sec-desc">${DESCS[tab]}</div>
+    ${renderFilters(data, tab)}
+    ${renderList(data, tab)}
+    ${renderLegend(data)}
+  `;
+}
+
+window.setTab = t => {
+  tab = t;
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('on'));
+  document.getElementById('tab-' + t).classList.add('on');
+  render();
+};
+
+window.setF = (which, type, val) => {
+  if (type === 'cat') catF[which] = val; else stF[which] = val;
+  render();
+};
+
+render();
+</script>
+{% endraw %}
+</body>
+</html>
