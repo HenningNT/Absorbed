@@ -31,7 +31,6 @@
       line-height: 1.5;
     }
 
-    /* ── Header ────────────────────────────────── */
     .hdr        { background: var(--hdr-bg); padding: 2rem 2rem 0; }
     .hdr-in     { max-width: 900px; margin: 0 auto; }
     .hdr-eye    { font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
@@ -40,16 +39,15 @@
                   letter-spacing: -.025em; line-height: 1.2; }
     .hdr-title em { color: var(--accent); font-style: normal; }
     .hdr-sub    { font-family: var(--mono); font-size: 12.5px; color: var(--hdr-sub); margin-top: .4rem; }
-    .hdr-stats  { display: flex; gap: 2rem; margin-top: 1.5rem; padding-top: 1.25rem;
+    .hdr-stats  { display: flex; flex-wrap: wrap; gap: 2rem; margin-top: 1.5rem; padding-top: 1.25rem;
                   border-top: 1px solid rgba(255,255,255,.07); }
     .stat       { display: flex; flex-direction: column; gap: 2px; }
     .stat-n     { font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--accent); }
     .stat-l     { font-size: 11px; color: var(--hdr-sub); text-transform: uppercase; letter-spacing: .07em; }
 
-    /* ── Tabs ──────────────────────────────────── */
     .tabs       { background: var(--hdr-bg); border-top: 1px solid rgba(255,255,255,.06);
                   position: sticky; top: 0; z-index: 10; }
-    .tabs-in    { max-width: 900px; margin: 0 auto; display: flex; }
+    .tabs-in    { max-width: 900px; margin: 0 auto; display: flex; overflow-x: auto; }
     .tab        { font-size: 13px; font-weight: 500; padding: .75rem 1.125rem;
                   background: none; border: none; border-bottom: 2px solid transparent;
                   color: var(--hdr-sub); cursor: pointer; white-space: nowrap;
@@ -59,7 +57,6 @@
     .tc         { font-family: var(--mono); font-size: 10px; background: rgba(255,255,255,.08);
                   color: var(--hdr-sub); padding: 1px 5px; border-radius: 99px; margin-left: 5px; }
 
-    /* ── Main ──────────────────────────────────── */
     .main       { max-width: 900px; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
 
     .sec-desc   { font-size: 13px; color: var(--txt-mute); margin-bottom: 1.25rem; line-height: 1.65;
@@ -67,7 +64,6 @@
                   border: 1px solid var(--border); border-radius: 8px;
                   border-left: 3px solid var(--accent); }
 
-    /* ── Filters ───────────────────────────────── */
     .frow       { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: .75rem; align-items: center; }
     .flabel     { font-size: 11px; color: #9CA3AF; text-transform: uppercase; letter-spacing: .07em; }
     .fdiv       { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
@@ -79,7 +75,6 @@
 
     .rcount     { font-family: var(--mono); font-size: 11px; color: #9CA3AF; margin-bottom: .625rem; }
 
-    /* ── Pattern list ──────────────────────────── */
     .plist      { display: flex; flex-direction: column; gap: 1px;
                   border: 1px solid var(--border); border-radius: 10px;
                   overflow: hidden; background: var(--border); }
@@ -91,24 +86,27 @@
     .pname      { font-family: var(--mono); font-size: 13.5px; font-weight: 600; color: var(--txt); }
     .catbadge   { font-size: 10px; padding: 2px 7px; border-radius: 999px;
                   font-weight: 600; color: white; white-space: nowrap; }
+
     .impl       { font-size: 12.5px; color: var(--txt-sec); margin-top: 2px; }
     .impl code  { font-family: var(--mono); font-size: 11px; color: #4338CA;
                   background: #EEF2FF; padding: 1px 5px; border-radius: 4px; }
     .impl code.wv { color: #92400E; background: #FEF3E2; }
     .pnote      { font-size: 12px; color: var(--txt-mute); margin-top: 3px; line-height: 1.55; }
 
+    .kv         { font-size: 12.5px; color: var(--txt-sec); margin-top: 3px; line-height: 1.55; }
+    .kv span    { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
+                  text-transform: uppercase; color: var(--txt-mute); margin-top: 5px; }
+
     .sbadge     { font-size: 10.5px; padding: 2px 8px; border-radius: 999px; font-weight: 600;
                   white-space: nowrap; font-family: var(--mono); }
     .empty      { background: var(--surface); padding: 2.5rem; text-align: center;
                   font-size: 14px; color: #9CA3AF; }
 
-    /* ── Legend ────────────────────────────────── */
     .legend     { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 1.25rem;
                   padding: .75rem 1rem; background: var(--surface);
                   border: 1px solid var(--border); border-radius: 8px; }
     .li         { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--txt-mute); }
 
-    /* ── Footer ────────────────────────────────── */
     .foot       { text-align: center; font-size: 11px; color: #9CA3AF;
                   font-family: var(--mono); padding: 1.25rem 2rem 2rem;
                   border-top: 1px solid var(--border); margin-top: 1rem; }
@@ -127,11 +125,12 @@
   <div class="hdr-in">
     <div class="hdr-eye">// design-pattern-reference</div>
     <h1 class="hdr-title">Design Patterns in Modern <em>C#</em> &amp; Wolverine</h1>
-    <p class="hdr-sub">retire · retain · what Wolverine absorbs</p>
+    <p class="hdr-sub">retire · retain · what Wolverine absorbs · SOLID revisited</p>
     <div class="hdr-stats">
       <div class="stat"><span class="stat-n">19</span><span class="stat-l">Obsolete</span></div>
       <div class="stat"><span class="stat-n">21</span><span class="stat-l">Essential</span></div>
       <div class="stat"><span class="stat-n">15</span><span class="stat-l">Wolverine</span></div>
+      <div class="stat"><span class="stat-n">5</span><span class="stat-l">SOLID</span></div>
     </div>
   </div>
 </header>
@@ -141,6 +140,7 @@
     <button class="tab on" id="tab-obsolete"  onclick="setTab('obsolete')">No Longer Needed<span class="tc">19</span></button>
     <button class="tab"    id="tab-essential" onclick="setTab('essential')">Still Essential<span class="tc">21</span></button>
     <button class="tab"    id="tab-wolverine" onclick="setTab('wolverine')">Wolverine Absorbs<span class="tc">15</span></button>
+    <button class="tab"    id="tab-solid"     onclick="setTab('solid')">SOLID<span class="tc">5</span></button>
   </div>
 </nav>
 
@@ -149,13 +149,14 @@
 <footer class="foot">C# 15 · .NET 11 · Wolverine 6.x / 7.0-rc · Marten 10.x · Dec 2026</footer>
 
 <script>
-// ── Colour maps ───────────────────────────────────────────────────
 const CAT_CLR = {
   Behavioral:'#4F46E5', Creational:'#059669', Structural:'#D97706',
   GoF:'#4F46E5', Domain:'#059669', Resilience:'#DC2626',
   Distributed:'#7C3AED', Concurrency:'#0891B2',
   Scheduling:'#E8901A', Messaging:'#4F46E5', Persistence:'#059669',
+  Principle:'#374151'
 };
+
 const ST = {
   Absorbed:     { bg:'#ECFDF5', cl:'#065F46' },
   Framework:    { bg:'#EFF6FF', cl:'#1E40AF' },
@@ -164,7 +165,10 @@ const ST = {
   Architectural:{ bg:'#EEF2FF', cl:'#3730A3' },
   Operational:  { bg:'#FFF1F2', cl:'#9F1239' },
   Eliminated:   { bg:'#F0FDF4', cl:'#166534' },
+  Relevant:     { bg:'#F5F3FF', cl:'#4C1D95' },
+  Transformed:  { bg:'#ECFEFF', cl:'#155E75' }
 };
+
 const ST_DESC = {
   Absorbed:     'Replaced by a language feature',
   Framework:    'Handled by the runtime or framework',
@@ -173,14 +177,17 @@ const ST_DESC = {
   Architectural:'Required for modern app design',
   Operational:  'Required for production reliability',
   Eliminated:   "Problem eliminated by Wolverine's processing model",
+  Relevant:     'Still solves a live design problem',
+  Transformed:  'The idea survives, but the traditional practice is no longer the main tool'
 };
+
 const DESCS = {
   obsolete:  'Language features, managed runtimes, and DI frameworks have absorbed these patterns. Writing them in modern C# means compensating for constraints that no longer exist.',
   essential: 'These patterns solve structural, domain, or operational problems that no language feature can address. They remain as valid as ever — and in distributed, event-sourced systems, more so.',
   wolverine: "Patterns that appear in many codebases as manual plumbing, but are absorbed by Wolverine's design model. Finding these in a Wolverine project usually signals code written before the team fully understood the framework — or generated by an AI assistant trained on too much pre-Wolverine C#.",
+  solid: 'SOLID was written for a world of manual wiring, deep inheritance, and fat interfaces. C# 15, .NET 11, DI, middleware, and source generation have absorbed much of that pain. SRP remains the durable core; the other four are now situational tools rather than universal laws.'
 };
 
-// ── Data ──────────────────────────────────────────────────────────
 const OBSOLETE = [
   { name:'Strategy', cat:'Behavioral', status:'Absorbed',
     impl:'Func&lt;T,R&gt; / Action&lt;T&gt; delegates',
@@ -289,166 +296,4 @@ const ESSENTIAL = [
     note:'Isolates resource pools so one failing integration cannot starve all other operations. An unconstrained dependency can exhaust the default thread pool under load. Bulkheads bound the blast radius.' },
   { name:'Timeout', cat:'Resilience', status:'Operational',
     impl:'CancellationTokenSource, Polly TimeoutStrategy',
-    note:'Async operations without bounded latency accumulate indefinitely under load. CancellationToken propagation is idiomatic C#; Polly adds timeout as a composable pipeline stage that cooperates with Circuit Breaker.' },
-  { name:'Outbox', cat:'Distributed', status:'Operational',
-    impl:'Persist message in same DB transaction as state; relay async',
-    note:'The dual-write problem: you cannot atomically update a database and publish to a message broker. The outbox writes both to the same transaction. Wolverine + Marten implement this natively — the concept remains essential.' },
-  { name:'Saga', cat:'Distributed', status:'Operational',
-    impl:'Wolverine Saga, MassTransit Saga, NServiceBus Saga',
-    note:'Distributed workflows requiring rollback or compensation across service boundaries need explicit saga coordination. Two-phase commit is unavailable at service boundaries; sagas are the only viable model.' },
-  { name:'CQRS', cat:'Distributed', status:'Architectural',
-    impl:'Separate command / query handlers; divergent read models',
-    note:'Read and write models have different optimization pressures — normalized vs denormalized, consistent vs eventual, single-aggregate vs joined projections. Forcing them into one model limits both. Most valuable with event sourcing.' },
-  { name:'Producer / Consumer', cat:'Concurrency', status:'Evergreen',
-    impl:'System.Threading.Channels.Channel&lt;T&gt;',
-    note:'Decoupling work production from processing rate is a fundamental concurrency primitive. Bounded channels provide backpressure; unbounded channels buffer spikes. Channel&lt;T&gt; is the idiomatic modern form.' },
-  { name:'Pipeline (processing stages)', cat:'Concurrency', status:'Architectural',
-    impl:'Linked Channel&lt;T&gt; stages, TPL Dataflow, System.IO.Pipelines',
-    note:'Multi-stage processing where each stage can parallelize independently (parse → validate → enrich → persist) benefits from bounded pipelines with explicit per-stage concurrency. System.IO.Pipelines for I/O; TPL Dataflow for compute.' },
-];
-
-const WOLVERINE = [
-  { name:'BackgroundWorker (as scheduler)', cat:'Scheduling', status:'Absorbed', wv:true,
-    impl:'IMessageBus.ScheduleAsync() / cascading delayed messages',
-    note:'BackgroundWorker (WinForms, 2005) used as a server-side scheduler imports a UI concurrency primitive into the wrong context with none of the durability, error handling, or observability you want. Scheduling intent expressed as a handler return value is durable, survives process restart, and appears in Wolverine\'s message log.' },
-  { name:'IHostedService poll loop', cat:'Scheduling', status:'Absorbed', wv:true,
-    impl:'Handler that returns a cascading DelayedFor message — reschedules itself',
-    note:'A handler that re-schedules itself on each completion is declarative and durable. An IHostedService timer loop is fire-and-forget, invisible to Wolverine\'s diagnostic tooling, and loses its state on process restart.' },
-  { name:'MediatR / custom in-process mediator', cat:'Messaging', status:'Absorbed', wv:true,
-    impl:'IMessageBus.InvokeAsync / PublishAsync',
-    note:'Wolverine is a superset of MediatR\'s in-process dispatch — with Marten-backed durability, composable middleware, and zero-ceremony handler discovery. No IRequestHandler&lt;T,R&gt; interface implementation required.' },
-  { name:'Manual command dispatch boilerplate', cat:'Messaging', status:'Absorbed', wv:true,
-    impl:'Convention-based discovery — Handle(MyCommand cmd) is sufficient',
-    note:'Wolverine discovers handlers by naming convention, not by registration or interface. A static or instance Handle / HandleAsync method with the message type as parameter is everything Wolverine needs.' },
-  { name:'Custom handler pipeline / behaviors', cat:'Messaging', status:'Absorbed', wv:true,
-    impl:'IMessageMiddleware / policy conventions / [Middleware] attribute',
-    note:'Cross-cutting concerns (validation, logging, transactions, auth) attach to the handler pipeline via conventions configured at startup. Source generation produces the final handler chain at compile time with zero runtime reflection.' },
-  { name:'Manual Outbox implementation', cat:'Persistence', status:'Absorbed', wv:true,
-    impl:'AutoApplyTransactions + Marten IDocumentSession (default behavior)',
-    note:'Messages sent inside a Wolverine handler are automatically enrolled in the ambient Marten transaction. Outbox semantics are the default, not an opt-in pattern requiring manual relay infrastructure.' },
-  { name:'Manual transaction coordination', cat:'Persistence', status:'Absorbed', wv:true,
-    impl:'AutoApplyTransactions / [Transactional] attribute',
-    note:'Wolverine detects Marten document session usage and wraps the handler in a transaction automatically. The unit of work is the handler boundary — no manual try / commit / rollback blocks, no SaveChanges calls scattered through business logic.' },
-  { name:'lock / Interlocked / SemaphoreSlim', cat:'Concurrency', status:'Eliminated', wv:true,
-    impl:'Sequential local queues — MaximumParallelMessages(1)',
-    note:'Route messages for the same resource to a local queue constrained to one-at-a-time. The race condition is eliminated architecturally before the handler runs, rather than guarded at runtime with a primitive that degrades under load.' },
-  { name:'Distributed lock (Redis, advisory lock)', cat:'Concurrency', status:'Eliminated', wv:true,
-    impl:'IVersioned / IRevisioned optimistic concurrency on Marten documents',
-    note:'IVersioned and IRevisioned give optimistic concurrency detection for free on any Marten document. For harder exclusivity needs, local queue partitioning avoids the cliff-shaped failure profile of distributed lock servers under contention.' },
-  { name:'Manual retry logic in handlers', cat:'Resilience', status:'Absorbed', wv:true,
-    impl:'[RetryNow] / [ScheduleRetry] / handler-level retry configuration',
-    note:'Wolverine retry policies compose with the durable inbox — a failed message can be retried across process restarts, not just within the current process lifetime. Manual Polly wired inside a handler gives no such durability guarantee.' },
-  { name:'Manual dead letter handling', cat:'Resilience', status:'Absorbed', wv:true,
-    impl:'Built-in dead letter queues — automatic on retry exhaustion',
-    note:'Messages that exhaust retry policies are automatically moved to a dead letter queue. Reprocessing, inspection, and replay are built-in operations accessible via the Wolverine management API — not manual compensating logic.' },
-  { name:'Manual saga / process manager', cat:'Distributed', status:'Absorbed', wv:true,
-    impl:'Wolverine Saga — Start / Handle / MarkCompleted()',
-    note:'Stateful workflows that span multiple messages are first-class citizens. Saga state is persisted automatically between message arrivals without manual save/load cycles. The create-or-resume problem is handled by Wolverine\'s saga conventions.' },
-  { name:'IHostedService for background message processing', cat:'Messaging', status:'Absorbed', wv:true,
-    impl:'Wolverine durable message processing runtime (built-in hosted service)',
-    note:'Wolverine is itself the hosted service — with durable inbox/outbox, transport listener management, graceful shutdown, and structured observability. Adding a competing IHostedService usually duplicates a subset of what Wolverine already provides.' },
-  { name:'Timer-based polling (recurring work)', cat:'Scheduling', status:'Absorbed', wv:true,
-    impl:'Scheduled cascading messages — handler publishes its own next execution',
-    note:'A self-rescheduling handler moves the scheduling intent inside the domain, where it is testable, version-controlled, and visible in message history. A timer firing external to the message pipeline is invisible to Wolverine\'s failure handling and retry policies.' },
-  { name:'Orleans/Akka.NET actors', cat:'Concurrency', status:'Absorbed', wv:true,
-    impl:'WolverineFx.Actors — UseActors(), IActorRegistry',
-    note:'In 2026, Wolverine absorbs stateful, distributed actors. Sagas kept in memory on one node with a mailbox, durable reminders, and registry. No separate actor framework required — built on top of global partitioning and durable outbox.' },
-];
-
-// ── State ─────────────────────────────────────────────────────────
-let tab = 'obsolete';
-const catF = { obsolete:'All', essential:'All', wolverine:'All' };
-const stF  = { obsolete:'All', essential:'All', wolverine:'All' };
-
-const DATA = { obsolete: OBSOLETE, essential: ESSENTIAL, wolverine: WOLVERINE };
-
-// ── Helpers ───────────────────────────────────────────────────────
-const sstyle = s => {
-  const t = ST[s] || { bg:'#F3F4F6', cl:'#374151' };
-  return `background:${t.bg};color:${t.cl}`;
-};
-
-const uniq = (arr, key) => ['All', ...[...new Set(arr.map(p => p[key]))]];
-
-// ── Render ────────────────────────────────────────────────────────
-function renderFilters(data, which) {
-  const cs = uniq(data, 'cat');
-  const ss = uniq(data, 'status');
-  const chip = (label, active, fn) =>
-    `<button class="chip${active ? ' on' : ''}" onclick="${fn}">${label}</button>`;
-  return `
-    <div class="frow">
-      <span class="flabel">Category</span>
-      ${cs.map(c => chip(c, catF[which] === c, `setF('${which}','cat','${c}')`)).join('')}
-      <div class="fdiv"></div>
-      <span class="flabel">Status</span>
-      ${ss.map(s => chip(s, stF[which] === s, `setF('${which}','st','${s}')`)).join('')}
-    </div>`;
-}
-
-function renderList(data, which) {
-  const filtered = data.filter(p =>
-    (catF[which] === 'All' || p.cat === catF[which]) &&
-    (stF[which]  === 'All' || p.status === stF[which])
-  );
-  const rows = filtered.length === 0
-    ? `<div class="empty">No patterns match this filter combination.</div>`
-    : filtered.map(p => `
-      <div class="pcard">
-        <div>
-          <div class="ctop">
-            <span class="pname">${p.name}</span>
-            <span class="catbadge" style="background:${CAT_CLR[p.cat]||'#6B7280'}">${p.cat}</span>
-          </div>
-          <div class="impl">→ <code${p.wv ? ' class="wv"' : ''}>${p.impl}</code></div>
-          <div class="pnote">${p.note}</div>
-        </div>
-        <div style="padding-top:2px">
-          <span class="sbadge" style="${sstyle(p.status)}">${p.status}</span>
-        </div>
-      </div>`).join('');
-
-  return `
-    <div class="rcount">${filtered.length} / ${data.length} patterns</div>
-    <div class="plist">${rows}</div>`;
-}
-
-function renderLegend(data) {
-  const statuses = [...new Set(data.map(p => p.status))];
-  return `
-    <div class="legend">
-      ${statuses.map(s => `
-        <div class="li">
-          <span class="sbadge" style="${sstyle(s)}">${s}</span>
-          <span>${ST_DESC[s] || ''}</span>
-        </div>`).join('')}
-    </div>`;
-}
-
-function render() {
-  const data = DATA[tab];
-  document.getElementById('app').innerHTML = `
-    <div class="sec-desc">${DESCS[tab]}</div>
-    ${renderFilters(data, tab)}
-    ${renderList(data, tab)}
-    ${renderLegend(data)}
-  `;
-}
-
-// ── Actions ───────────────────────────────────────────────────────
-window.setTab = t => {
-  tab = t;
-  document.querySelectorAll('.tab').forEach(b => b.classList.remove('on'));
-  document.getElementById('tab-' + t).classList.add('on');
-  render();
-};
-
-window.setF = (which, type, val) => {
-  if (type === 'cat') catF[which] = val; else stF[which] = val;
-  render();
-};
-
-render();
-</script>
-</body>
-</html>
+    note:'Async operations without bounded latency accumulate indefinitely under load. CancellationToken
