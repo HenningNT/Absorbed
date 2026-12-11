@@ -129,24 +129,24 @@
     <h1 class="hdr-title">Design Patterns in Modern <em>C#</em> &amp; Wolverine</h1>
     <p class="hdr-sub">retire · retain · what Wolverine absorbs</p>
     <div class="hdr-stats">
-      <div class="stat"><span class="stat-n">18</span><span class="stat-l">Obsolete</span></div>
+      <div class="stat"><span class="stat-n">19</span><span class="stat-l">Obsolete</span></div>
       <div class="stat"><span class="stat-n">21</span><span class="stat-l">Essential</span></div>
-      <div class="stat"><span class="stat-n">14</span><span class="stat-l">Wolverine</span></div>
+      <div class="stat"><span class="stat-n">15</span><span class="stat-l">Wolverine</span></div>
     </div>
   </div>
 </header>
 
 <nav class="tabs">
   <div class="tabs-in">
-    <button class="tab on" id="tab-obsolete"  onclick="setTab('obsolete')">No Longer Needed<span class="tc">18</span></button>
+    <button class="tab on" id="tab-obsolete"  onclick="setTab('obsolete')">No Longer Needed<span class="tc">19</span></button>
     <button class="tab"    id="tab-essential" onclick="setTab('essential')">Still Essential<span class="tc">21</span></button>
-    <button class="tab"    id="tab-wolverine" onclick="setTab('wolverine')">Wolverine Absorbs<span class="tc">14</span></button>
+    <button class="tab"    id="tab-wolverine" onclick="setTab('wolverine')">Wolverine Absorbs<span class="tc">15</span></button>
   </div>
 </nav>
 
 <main class="main" id="app"></main>
 
-<footer class="foot">C# 12 · .NET 8 · Wolverine 2.x · Marten 7.x</footer>
+<footer class="foot">C# 15 · .NET 11 · Wolverine 6.x / 7.0-rc · Marten 10.x · Dec 2026</footer>
 
 <script>
 // ── Colour maps ───────────────────────────────────────────────────
@@ -192,8 +192,8 @@ const OBSOLETE = [
     impl:'Higher-order functions with Func&lt;T&gt; parameters',
     note:'The "override a step in an algorithm" motivation becomes a parameter rather than a subclass. No inheritance required.' },
   { name:'Visitor', cat:'Behavioral', status:'Absorbed',
-    impl:'switch expressions on sealed record hierarchies',
-    note:'Sealed record hierarchies + exhaustive switch replaces double-dispatch machinery. The compiler enforces completeness and flags missing cases at build time.' },
+    impl:'switch expressions on sealed record hierarchies / C# 15 closed hierarchies',
+    note:'Sealed record hierarchies + exhaustive switch replaces double-dispatch machinery. C# 15 closed hierarchies and unions make this native.' },
   { name:'Iterator', cat:'Behavioral', status:'Absorbed',
     impl:'IEnumerable&lt;T&gt;, yield return, LINQ',
     note:'Traversal abstraction is entirely native. yield return makes custom lazy sequences trivial with no iterator class needed.' },
@@ -210,7 +210,7 @@ const OBSOLETE = [
     impl:'record + with-expression',
     note:'Immutable records make snapshot/restore trivial — save the reference, produce the mutation with with, restore by reassigning the saved reference.' },
   { name:'State', cat:'Behavioral', status:'Absorbed',
-    impl:'Pattern matching on sealed record hierarchies',
+    impl:'Pattern matching on sealed record hierarchies / C# 15 unions',
     note:'A sealed union of record types + exhaustive switch replaces the State interface, context class, and all concrete state classes. The compiler enforces legality of transitions.' },
   { name:'Chain of Responsibility', cat:'Behavioral', status:'Framework',
     impl:'ASP.NET Core middleware pipeline',
@@ -236,6 +236,9 @@ const OBSOLETE = [
   { name:'Adapter', cat:'Structural', status:'Diminished',
     impl:'Extension methods, implicit conversions, source generators',
     note:'Still needed at genuine system boundaries (third-party APIs, legacy code). Extension methods cover read-only adaptation cleanly without a full wrapper class.' },
+  { name:'Union Type (manual)', cat:'Behavioral', status:'Absorbed',
+    impl:'C# 15 union types and closed hierarchies',
+    note:'Previously implemented via abstract base classes + sealed subclasses or marker interfaces. C# 15 union types eliminate the manual plumbing for polymorphic return values and state modeling.' },
 ];
 
 const ESSENTIAL = [
@@ -249,7 +252,7 @@ const ESSENTIAL = [
     impl:'IComponent : IEnumerable&lt;IComponent&gt;',
     note:'Tree-structured domains — UI component trees, expression trees, permission hierarchies, file systems — require this. No language feature replaces the need to treat leaves and branches uniformly.' },
   { name:'Mediator', cat:'GoF', status:'Architectural',
-    impl:'MediatR, Wolverine IMessageBus in-process dispatch',
+    impl:'Wolverine IMessageBus in-process dispatch',
     note:'Decouples request dispatch from handler registration without a shared interface between caller and callee. Essential in Vertical Slice Architecture where cross-slice coupling is the primary structural enemy.' },
   { name:'Interpreter', cat:'GoF', status:'Architectural',
     impl:'Expression&lt;Func&lt;T,bool&gt;&gt;, ANTLR, Sprache',
@@ -277,7 +280,7 @@ const ESSENTIAL = [
     note:'Operations that span multiple aggregates or require external data to enforce an invariant belong here — not on any single aggregate root, and not leaked into application or infrastructure services.' },
   { name:'Circuit Breaker', cat:'Resilience', status:'Operational',
     impl:'Polly ResiliencePipeline + CircuitBreakerStrategy',
-    note:'A failing downstream without a circuit breaker will exhaust thread pools and propagate failure upstream. Open-circuit fast-fail is a fundamental operational pattern. .NET 8 resilience pipelines make it first-class.' },
+    note:'A failing downstream without a circuit breaker will exhaust thread pools and propagate failure upstream. Open-circuit fast-fail is a fundamental operational pattern. .NET resilience pipelines make it first-class.' },
   { name:'Retry with Backoff', cat:'Resilience', status:'Operational',
     impl:'Polly RetryStrategy — exponential backoff + jitter',
     note:'Transient faults in cloud infrastructure (throttling, brief unavailability) require retry semantics. Jitter prevents thundering-herd on retry storms. HttpClientFactory integrates Polly policies directly.' },
@@ -306,10 +309,10 @@ const ESSENTIAL = [
 
 const WOLVERINE = [
   { name:'BackgroundWorker (as scheduler)', cat:'Scheduling', status:'Absorbed', wv:true,
-    impl:'ctx.SchedulePublishAsync / cascading delayed messages',
+    impl:'IMessageBus.ScheduleAsync() / cascading delayed messages',
     note:'BackgroundWorker (WinForms, 2005) used as a server-side scheduler imports a UI concurrency primitive into the wrong context with none of the durability, error handling, or observability you want. Scheduling intent expressed as a handler return value is durable, survives process restart, and appears in Wolverine\'s message log.' },
   { name:'IHostedService poll loop', cat:'Scheduling', status:'Absorbed', wv:true,
-    impl:'Handler that returns a SchedulePublishAsync — reschedules itself',
+    impl:'Handler that returns a cascading DelayedFor message — reschedules itself',
     note:'A handler that re-schedules itself on each completion is declarative and durable. An IHostedService timer loop is fire-and-forget, invisible to Wolverine\'s diagnostic tooling, and loses its state on process restart.' },
   { name:'MediatR / custom in-process mediator', cat:'Messaging', status:'Absorbed', wv:true,
     impl:'IMessageBus.InvokeAsync / PublishAsync',
@@ -330,23 +333,26 @@ const WOLVERINE = [
     impl:'Sequential local queues — MaximumParallelMessages(1)',
     note:'Route messages for the same resource to a local queue constrained to one-at-a-time. The race condition is eliminated architecturally before the handler runs, rather than guarded at runtime with a primitive that degrades under load.' },
   { name:'Distributed lock (Redis, advisory lock)', cat:'Concurrency', status:'Eliminated', wv:true,
-    impl:'IVersioned optimistic concurrency on Marten documents',
-    note:'IVersioned gives optimistic concurrency detection for free on any Marten document. For harder exclusivity needs, local queue partitioning avoids the cliff-shaped failure profile of distributed lock servers under contention.' },
+    impl:'IVersioned / IRevisioned optimistic concurrency on Marten documents',
+    note:'IVersioned and IRevisioned give optimistic concurrency detection for free on any Marten document. For harder exclusivity needs, local queue partitioning avoids the cliff-shaped failure profile of distributed lock servers under contention.' },
   { name:'Manual retry logic in handlers', cat:'Resilience', status:'Absorbed', wv:true,
-    impl:'[RetryNow] / [ScheduledRetry] / handler-level retry configuration',
+    impl:'[RetryNow] / [ScheduleRetry] / handler-level retry configuration',
     note:'Wolverine retry policies compose with the durable inbox — a failed message can be retried across process restarts, not just within the current process lifetime. Manual Polly wired inside a handler gives no such durability guarantee.' },
   { name:'Manual dead letter handling', cat:'Resilience', status:'Absorbed', wv:true,
     impl:'Built-in dead letter queues — automatic on retry exhaustion',
     note:'Messages that exhaust retry policies are automatically moved to a dead letter queue. Reprocessing, inspection, and replay are built-in operations accessible via the Wolverine management API — not manual compensating logic.' },
   { name:'Manual saga / process manager', cat:'Distributed', status:'Absorbed', wv:true,
-    impl:'Wolverine Saga — StartOrContinueWith / CompleteUsing / Persist',
-    note:'Stateful workflows that span multiple messages are first-class citizens. Saga state is persisted automatically between message arrivals without manual save/load cycles. The create-or-resume problem is handled by StartOrContinueWith.' },
+    impl:'Wolverine Saga — Start / Handle / MarkCompleted()',
+    note:'Stateful workflows that span multiple messages are first-class citizens. Saga state is persisted automatically between message arrivals without manual save/load cycles. The create-or-resume problem is handled by Wolverine\'s saga conventions.' },
   { name:'IHostedService for background message processing', cat:'Messaging', status:'Absorbed', wv:true,
     impl:'Wolverine durable message processing runtime (built-in hosted service)',
     note:'Wolverine is itself the hosted service — with durable inbox/outbox, transport listener management, graceful shutdown, and structured observability. Adding a competing IHostedService usually duplicates a subset of what Wolverine already provides.' },
   { name:'Timer-based polling (recurring work)', cat:'Scheduling', status:'Absorbed', wv:true,
     impl:'Scheduled cascading messages — handler publishes its own next execution',
     note:'A self-rescheduling handler moves the scheduling intent inside the domain, where it is testable, version-controlled, and visible in message history. A timer firing external to the message pipeline is invisible to Wolverine\'s failure handling and retry policies.' },
+  { name:'Orleans/Akka.NET actors', cat:'Concurrency', status:'Absorbed', wv:true,
+    impl:'WolverineFx.Actors — UseActors(), IActorRegistry',
+    note:'In 2026, Wolverine absorbs stateful, distributed actors. Sagas kept in memory on one node with a mailbox, durable reminders, and registry. No separate actor framework required — built on top of global partitioning and durable outbox.' },
 ];
 
 // ── State ─────────────────────────────────────────────────────────
